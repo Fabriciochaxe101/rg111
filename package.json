@@ -1,8 +1,7 @@
 {
   "name": "citando-regra-3d",
   "version": "1.0.0",
-  "description": "Landing Page + Web App 3D Interativo (Futebol, Basquete e Vôlei) — Sem APK",
-  "main": "server.js",
+  "description": "Landing Page + Web App 3D Interativo (Futebol, Basquete e Vôlei) — SyncPay Pix",
   "scripts": {
     "start": "node server.js"
   },

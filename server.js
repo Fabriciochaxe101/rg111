@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
-// Carrega variáveis do arquivo .env (sem dependência externa)
+// Carrega variáveis do arquivo .env em desenvolvimento local (sem dependência externa)
 (function loadEnv() {
   const envPath = path.join(__dirname, ".env");
   if (!fs.existsSync(envPath)) return;
@@ -28,7 +28,7 @@ const mailer = require("./services/mailer");
 
 const PORT = process.env.PORT || 3040;
 const ROOT = __dirname;
-const DATA_DIR = path.join(ROOT, "data");
+const DATA_DIR = process.env.VERCEL ? path.join("/tmp", "citando-regra-data") : path.join(ROOT, "data");
 const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
 const PROFILES_FILE = path.join(DATA_DIR, "profiles.json");
 
@@ -47,6 +47,33 @@ const MIME = {
   ".svg": "image/svg+xml",
   ".mp4": "video/mp4",
 };
+
+function hmacSecret() {
+  return process.env.SYNCPAY_CLIENT_SECRET || process.env.SESSION_SECRET || "citando-regra-dev-secret";
+}
+
+function tokenForIdentifier(identifier) {
+  const hex = crypto.createHmac("sha256", hmacSecret()).update(String(identifier)).digest("hex").toUpperCase();
+  return `CR3D-${hex.slice(0, 4)}-${hex.slice(4, 8)}`;
+}
+
+function signMeta(obj) {
+  const b64 = Buffer.from(JSON.stringify(obj), "utf8").toString("base64url");
+  const sig = crypto.createHmac("sha256", hmacSecret()).update(b64).digest("base64url");
+  return `${b64}.${sig}`;
+}
+
+function verifyMeta(metaStr) {
+  if (!metaStr || typeof metaStr !== "string" || !metaStr.includes(".")) return null;
+  const [b64, sig] = metaStr.split(".");
+  const expected = crypto.createHmac("sha256", hmacSecret()).update(b64).digest("base64url");
+  if (sig !== expected) return null;
+  try {
+    return JSON.parse(Buffer.from(b64, "base64url").toString("utf8"));
+  } catch {
+    return null;
+  }
+}
 
 function generateAccessCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -68,8 +95,10 @@ function readOrders() {
 }
 
 function writeOrders(list) {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(ORDERS_FILE, JSON.stringify(list, null, 2));
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(ORDERS_FILE, JSON.stringify(list, null, 2));
+  } catch {}
 }
 
 function upsertOrder(matchFn, createOrUpdateFn) {
@@ -123,14 +152,26 @@ function readProfiles() {
 }
 
 function saveProfileRecord(token, data) {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  const all = readProfiles();
-  all[token] = Object.assign({}, all[token] || {}, data, { updatedAt: new Date().toISOString() });
-  fs.writeFileSync(PROFILES_FILE, JSON.stringify(all, null, 2));
-  return all[token];
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    const all = readProfiles();
+    all[token] = Object.assign({}, all[token] || {}, data, { updatedAt: new Date().toISOString() });
+    fs.writeFileSync(PROFILES_FILE, JSON.stringify(all, null, 2));
+    return all[token];
+  } catch {
+    return data;
+  }
 }
 
 function readJsonBody(req) {
+  if (req.body !== undefined && req.body !== null) {
+    if (typeof req.body === "object") return Promise.resolve(req.body);
+    try {
+      return Promise.resolve(JSON.parse(String(req.body) || "{}"));
+    } catch {
+      return Promise.resolve({});
+    }
+  }
   return new Promise((resolve, reject) => {
     let body = "";
     req.on("data", (chunk) => {
@@ -148,17 +189,19 @@ function readJsonBody(req) {
 }
 
 function getAppBaseUrl(req) {
-  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");
-  const host = req.headers.host || `localhost:${PORT}`;
-  const proto = req.headers["x-forwarded-proto"] || "http";
+  if (process.env.APP_URL && !process.env.APP_URL.includes("seudominio")) {
+    return process.env.APP_URL.replace(/\/$/, "");
+  }
+  const host = req.headers["x-forwarded-host"] || req.headers.host || `localhost:${PORT}`;
+  const proto = req.headers["x-forwarded-proto"] || (String(host).includes("localhost") ? "http" : "https");
   return `${proto}://${host}`;
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   const urlPath = (req.url || "/").split("?")[0];
   const appBaseUrl = getAppBaseUrl(req);
 
-  // Kill-switch para limpar qualquer Service Worker antigo que tenha ficado em cache no navegador
+  // Kill-switch para limpar qualquer Service Worker antigo no navegador
   if (urlPath === "/sw.js") {
     res.writeHead(200, {
       "Content-Type": "application/javascript; charset=utf-8",
@@ -196,8 +239,7 @@ self.addEventListener("activate", async () => {
         return;
       }
 
-      const token = generateAccessCode();
-      const webhookUrl = process.env.SYNCPAY_WEBHOOK_URL || (process.env.APP_URL ? `${process.env.APP_URL.replace(/\/$/, "")}/api/syncpay/webhook` : undefined);
+      const webhookUrl = process.env.SYNCPAY_WEBHOOK_URL || `${appBaseUrl}/api/syncpay/webhook`;
 
       let identifier, pixCode, mode;
       if (syncpay.isConfigured()) {
@@ -211,11 +253,13 @@ self.addEventListener("activate", async () => {
         pixCode = cashin.pix_code;
         mode = "live";
       } else {
-        // Modo Sandbox local até configurar SYNCPAY_CLIENT_ID / SYNCPAY_CLIENT_SECRET no .env
         identifier = `sandbox-${crypto.randomUUID()}`;
         pixCode = `00020126580014br.gov.bcb.pix0136syncpay-sandbox-${identifier.slice(0, 12)}5204000053039865405${amount.toFixed(2)}5802BR5913CITANDO REGRA6009SAO PAULO62070503***6304ABCD`;
         mode = "sandbox";
       }
+
+      const token = tokenForIdentifier(identifier);
+      const meta = signMeta({ identifier, name, email, plan, amount });
 
       const pendingOrder = upsertOrder(
         (o) => o.identifier === identifier,
@@ -244,6 +288,7 @@ self.addEventListener("activate", async () => {
           identifier: pendingOrder.identifier,
           pix_code: pendingOrder.pix_code,
           amount: pendingOrder.amount,
+          meta,
         })
       );
     } catch (err) {
@@ -269,7 +314,7 @@ self.addEventListener("activate", async () => {
         if (!found && payload.client && payload.client.email) {
           found = {
             identifier: txId,
-            token: generateAccessCode(),
+            token: tokenForIdentifier(txId),
             name: payload.client.name || "Assinante",
             email: payload.client.email,
             plan: Number(payload.amount) >= 40 ? "vitalicio" : "essencial",
@@ -292,13 +337,30 @@ self.addEventListener("activate", async () => {
   }
 
   // =========================================================================
-  // 3) SYNC PAYMENTS — CONSULTA DE STATUS (PARA DESBLOQUEIO AUTOMÁTICO NA TELA)
+  // 3) SYNC PAYMENTS — CONSULTA DE STATUS (STATELESS PARA VERCEL + LOCAL)
   // =========================================================================
   if (urlPath === "/api/syncpay/status" && req.method === "GET") {
-    const u = new URL(req.url, `http://localhost:${PORT}`);
+    const u = new URL(req.url, appBaseUrl);
     const identifier = u.searchParams.get("identifier") || "";
+    const metaRaw = u.searchParams.get("meta") || "";
+    const metaObj = verifyMeta(metaRaw);
+
     const list = readOrders();
     let order = list.find((o) => o.identifier === identifier);
+
+    if (!order && metaObj && metaObj.identifier === identifier) {
+      order = {
+        identifier,
+        token: tokenForIdentifier(identifier),
+        active: false,
+        status: "pending",
+        plan: metaObj.plan,
+        amount: metaObj.amount,
+        name: metaObj.name,
+        email: metaObj.email,
+        emailSent: false,
+      };
+    }
 
     if (!order) {
       res.writeHead(404, { "Content-Type": "application/json" });
@@ -306,11 +368,15 @@ self.addEventListener("activate", async () => {
       return;
     }
 
-    // Backup caso o webhook ainda não tenha chegado (ou em teste local sem URL pública)
     if (!order.active && syncpay.isConfigured()) {
       const remote = await syncpay.getTransaction(identifier);
-      const remoteStatus = String((remote && (remote.status || (remote.data && remote.data.status))) || "").toLowerCase();
+      const rData = (remote && (remote.data || remote)) || {};
+      const remoteStatus = String(rData.status || "").toLowerCase();
       if (remoteStatus === "completed" || remoteStatus === "paid") {
+        if (!order.email && rData.client && rData.client.email) {
+          order.email = rData.client.email;
+          order.name = rData.client.name || order.name;
+        }
         order = await activateOrderAndSendEmail(order, appBaseUrl);
       }
     }
@@ -348,7 +414,20 @@ self.addEventListener("activate", async () => {
       }
       const body = await readJsonBody(req);
       const list = readOrders();
-      const found = list.find((o) => o.identifier === body.identifier);
+      let found = list.find((o) => o.identifier === body.identifier);
+      if (!found && body.meta) {
+        const m = verifyMeta(body.meta);
+        if (m && m.identifier === body.identifier) {
+          found = {
+            identifier: m.identifier,
+            token: tokenForIdentifier(m.identifier),
+            name: m.name,
+            email: m.email,
+            plan: m.plan,
+            amount: m.amount,
+          };
+        }
+      }
       if (!found) {
         res.writeHead(404, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ ok: false, error: "Pedido não encontrado." }));
@@ -364,7 +443,7 @@ self.addEventListener("activate", async () => {
     return;
   }
 
-  // API: Checkout direto (fallback de demonstração)
+  // API: Checkout direto
   if (urlPath === "/api/checkout" && req.method === "POST") {
     try {
       const body = await readJsonBody(req);
@@ -407,9 +486,9 @@ self.addEventListener("activate", async () => {
     return;
   }
 
-  // API: Perfil, Foguinho (Streak), XP e Vidas persistidos no servidor local
+  // API: Perfil, Foguinho (Streak), XP e Vidas
   if (urlPath === "/api/profile" && req.method === "GET") {
-    const u = new URL(req.url, `http://localhost:${PORT}`);
+    const u = new URL(req.url, appBaseUrl);
     const token = (u.searchParams.get("token") || "").toUpperCase();
     const all = readProfiles();
     res.writeHead(200, { "Content-Type": "application/json" });
@@ -436,7 +515,7 @@ self.addEventListener("activate", async () => {
     return;
   }
 
-  // Static files + HTTP Range support for MP4 streaming
+  // Static files (local server; na Vercel a CDN já entrega direto)
   const safePath = path.normalize(urlPath === "/" ? "/index.html" : urlPath).replace(/^(\.\.[/\\])+/, "");
   const fullPath = path.join(ROOT, safePath);
 
@@ -475,8 +554,13 @@ self.addEventListener("activate", async () => {
   }
   res.writeHead(200, headers);
   fs.createReadStream(fullPath).pipe(res);
-});
+}
 
-server.listen(PORT, () => {
-  console.log(`Citando Regra 3D rodando em http://localhost:${PORT} (SyncPay: ${syncpay.isConfigured() ? "LIVE" : "SANDBOX"})`);
-});
+if (require.main === module) {
+  const server = http.createServer(handleRequest);
+  server.listen(PORT, () => {
+    console.log(`Citando Regra 3D rodando em http://localhost:${PORT} (SyncPay: ${syncpay.isConfigured() ? "LIVE" : "SANDBOX"})`);
+  });
+}
+
+module.exports = handleRequest;

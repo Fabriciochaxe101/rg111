@@ -7,7 +7,9 @@ const path = require("path");
 const net = require("net");
 const tls = require("tls");
 
-const OUTBOX_FILE = path.join(__dirname, "..", "data", "sent_emails.json");
+const OUTBOX_FILE = process.env.VERCEL
+  ? path.join("/tmp", "citando-regra-data", "sent_emails.json")
+  : path.join(__dirname, "..", "data", "sent_emails.json");
 
 function buildAccessEmail({ name, email, token, plan, appBaseUrl }) {
   const base = (appBaseUrl || process.env.APP_URL || "http://localhost:3040").replace(/\/$/, "");

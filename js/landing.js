@@ -170,6 +170,7 @@
   const checkoutError = document.getElementById("checkoutError");
   let selectedPlan = "vitalicio";
   let currentTxId = null;
+  let currentTxMeta = "";
   let pollTimer = null;
 
   function stopPolling() {
@@ -182,6 +183,7 @@
   function openCheckout(plan) {
     stopPolling();
     currentTxId = null;
+    currentTxMeta = "";
     selectedPlan = plan === "essencial" ? "essencial" : "vitalicio";
     checkoutPlanTitle.textContent =
       selectedPlan === "essencial"
@@ -257,6 +259,7 @@
       if (!res.ok || !data.ok) throw new Error(data.error || "Não foi possível gerar o Pix.");
 
       currentTxId = data.identifier;
+      currentTxMeta = data.meta || "";
       document.getElementById("pixAmountTitle").textContent = `Valor: R$ ${Number(data.amount).toFixed(2).replace(".", ",")}`;
       document.getElementById("pixCodeBox").value = data.pix_code;
       document.getElementById("pixQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(data.pix_code)}`;
@@ -269,7 +272,7 @@
       pollTimer = setInterval(async () => {
         if (!currentTxId) return;
         try {
-          const stRes = await fetch(`/api/syncpay/status?identifier=${encodeURIComponent(currentTxId)}`);
+          const stRes = await fetch(`/api/syncpay/status?identifier=${encodeURIComponent(currentTxId)}&meta=${encodeURIComponent(currentTxMeta)}`);
           const stData = await stRes.json();
           if (stData.ok && stData.status === "completed" && stData.access) {
             showUnlockedSuccess(stData.access);
@@ -301,7 +304,7 @@
     const res = await fetch("/api/syncpay/simulate-paid", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ identifier: currentTxId }),
+      body: JSON.stringify({ identifier: currentTxId, meta: currentTxMeta }),
     });
     const data = await res.json();
     if (data.ok && data.access) showUnlockedSuccess(data.access);
