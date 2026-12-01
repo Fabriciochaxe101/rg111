@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citando Regra 3D — O "Duolingo" das Regras de Futebol, Basquete e Vôlei na Web</title>
+  <meta name="description" content="Aprenda as regras oficiais de Futebol, Basquete e Vôlei em lições interativas estilo Duolingo com cenas 3D giratórias. Acesso imediato na web pós-pagamento, sem APK." />
+  <meta name="theme-color" content="#050507" />
+  <link rel="icon" type="image/png" href="assets/emblema.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/landing.css" />
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#topo" class="brand">
+        <img src="assets/emblema.png" alt="Logo Citando Regra" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-title">CITANDO <strong>REGRA</strong></span>
+          <span class="brand-sub">WEB APP 3D · FUTEBOL · BASQUETE · VÔLEI</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#metodo">Como Ensina</a>
+        <a href="#esportes">Trilhas 3D</a>
+        <a href="#videos">Cenas em Loop</a>
+        <a href="#faq">FAQ</a>
+        <a href="#planos">Acesso</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="btnOpenLogin" class="btn btn-ghost">Já tenho acesso</button>
+        <a href="#planos" class="btn btn-green">Começar Agora</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="topo" class="hero">
+    <div class="hero-glow"></div>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="pill-badge">
+          <span class="dot-live"></span>
+          <span>DIRETO NA WEB · SEM APK · ACESSO IMEDIATO</span>
+        </div>
+        <h1>
+          O <span class="txt-green">Duolingo</span> das regras de
+          <span class="txt-gold">Futebol</span>,
+          <span class="txt-orange">Basquete</span> e
+          <span class="txt-cyan">Vôlei</span> — em 3D.
+        </h1>
+        <p class="hero-lead">
+          Sabe aquela discussão no rachão ou na frente da TV em que cada um inventa uma regra?
+          Aqui você aprende de verdade em lições de 2 minutos: <strong>gira o lance em 3D</strong>,
+          compara na hora o que é falta com o que é legal e responde desafios como árbitro.
+          Pagou, abriu no navegador — sem baixar nada.
+        </p>
+
+        <div class="hero-cta-row">
+          <button class="btn btn-green btn-lg js-buy-btn" data-plan="vitalicio">
+            Quero Aprender em 3D — R$ 47 (Vitalício)
+          </button>
+          <a href="#metodo" class="btn btn-outline btn-lg">Ver Como Funciona</a>
+        </div>
+
+        <div class="hero-trust-row">
+          <span>✓ Liberação automática pós-Pix/Cartão</span>
+          <span>✓ Funciona no iPhone, Android e PC</span>
+          <span>✓ 7 dias de garantia</span>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric">
+            <strong>60 Lições</strong>
+            <span>20 por Esporte em 3D</span>
+          </div>
+          <div class="metric">
+            <strong>120+ Cenários</strong>
+            <span>Falta vs. Lance Legal em 3D</span>
+          </div>
+          <div class="metric">
+            <strong>180+ Desafios</strong>
+            <span>Vídeo Quiz + Blitz + P&amp;R</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE INTERACTIVE 3D HERO STAGE -->
+      <div class="hero-stage-wrap">
+        <div class="hero-device">
+          <div class="device-topbar">
+            <div class="sport-pills" role="tablist" aria-label="Escolher esporte 3D">
+              <button class="sport-pill active" data-sport="football">⚽ Futebol</button>
+              <button class="sport-pill" data-sport="basketball">🏀 Basquete</button>
+              <button class="sport-pill" data-sport="volleyball">🏐 Vôlei</button>
+            </div>
+            <span class="drag-hint">Arraste para girar 3D</span>
+          </div>
+
+          <div class="canvas-stage" id="heroStage">
+            <canvas id="heroGl" class="gl-hidden" width="640" height="720"></canvas>
+            <canvas id="heroOut" width="640" height="720"></canvas>
+            <div class="stage-overlay-badge" id="heroRuleBadge">⚽ Lei 11 · Impedimento em 3D</div>
+          </div>
+
+          <div class="device-bottombar">
+            <span id="heroRuleDesc">Arraste a tela para girar o campo e ver a linha do penúltimo defensor!</span>
+            <button id="heroResetCam" class="btn-mini">Centralizar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA A LIÇÃO ESTILO DUOLINGO -->
+  <section id="metodo" class="section section-surface">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">MÉTODO PASSO A PASSO</span>
+        <h2>Você não lê um livro chato. Você joga 4 passos por regra.</h2>
+        <p>Cada lição da trilha leva cerca de 2 minutos e fixa a regra na sua memória visual para sempre.</p>
+      </div>
+
+      <div class="grid-4">
+        <article class="step-card">
+          <span class="step-num n-cyan">1</span>
+          <h3>Veja o Lance em 3D</h3>
+          <p>Gire a câmera 360°, aproxime da linha do impedimento, do garrafão ou da rede e congele no milissegundo exato.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num n-gold">2</span>
+          <h3>Compare Falta vs Legal</h3>
+          <p>Alterne o mesmo lance entre infração e jogada limpa com 1 toque para nunca mais cair em pegadinha.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num n-orange">3</span>
+          <h3>Apite o Lance 3D</h3>
+          <p>Olhe a cena 3D pausada e escolha a marcação oficial antes de ver a resposta — exatamente como em campo.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num n-green">4</span>
+          <h3>Ganhe XP e Coroas</h3>
+          <p>Mantenha sua ofensiva diária, proteja seus corações e avance pelas trilhas de Futebol, Basquete e Vôlei.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARA QUEM É + ANTES VS DEPOIS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">POR QUE FUNCIONA TÃO BEM</span>
+        <h2>Chega de tentar imaginar regra olhando texto parado</h2>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-card compare-bad">
+          <div class="compare-head">❌ Como todo mundo tenta aprender</div>
+          <ul>
+            <li>PDF oficial com mais de 100 páginas de texto jurídico cansativo</li>
+            <li>Desenhos 2D chapados onde não dá para ver altura, braço ou linha do corpo</li>
+            <li>Comentário de mesa-redonda em que cada pessoa fala uma coisa diferente</li>
+            <li>Esquecer tudo no dia seguinte porque não houve prática</li>
+          </ul>
+        </div>
+        <div class="compare-card compare-good">
+          <div class="compare-head">✅ No Web App Citando Regra 3D</div>
+          <ul>
+            <li><strong>Trilha gamificada:</strong> lições curtas com XP, ofensiva e vidas estilo Duolingo</li>
+            <li><strong>Profundidade 3D real:</strong> veja o ângulo do bandeirinha, de cima e da linha</li>
+            <li><strong>Variações na hora:</strong> teste o "e se o pé estivesse na linha?" em 1 clique</li>
+            <li><strong>Direto no navegador:</strong> nada de APK pesado nem risco de instalação</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="audience-strip">
+        <div class="aud-pill">🗣️ Torcedores que querem argumentar com base</div>
+        <div class="aud-pill">🏃 Jogadores de pelada, racha e vôlei</div>
+        <div class="aud-pill">🎓 Professores de Educação Física e Escolinhas</div>
+        <div class="aud-pill">🧑‍⚖️ Árbitros iniciantes e criadores esportivos</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESPORTES E TRILHAS INCLUÍDAS -->
+  <section id="esportes" class="section section-surface">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">CONTEÚDO DAS TRILHAS</span>
+        <h2>Explore as 60 lições 3D já liberadas</h2>
+        <p>20 regras de Futebol (IFAB), 20 de Basquete (FIBA) e 20 de Vôlei (FIVB) — cada uma com simulação 3D, desafios e P&amp;R.</p>
+      </div>
+
+      <div class="sport-tabs">
+        <button class="tab-btn active" data-tab="football">⚽ Futebol (20 Lições)</button>
+        <button class="tab-btn" data-tab="basketball">🏀 Basquete (20 Lições)</button>
+        <button class="tab-btn" data-tab="volleyball">🏐 Vôlei (20 Lições)</button>
+      </div>
+
+      <div id="catalogGrid" class="catalog-grid"></div>
+    </div>
+  </section>
+
+  <!-- VÍDEOS REAIS DA SÉRIE (SEM CONTROLES, SEM SOM, LOOP CONTÍNUO) -->
+  <section id="videos" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">PRÉVIA EM MOVIMENTO CONTÍNUO</span>
+        <h2>O mesmo visual 3D que você controla lá dentro</h2>
+        <p>Veja cenas reais do nosso motor 3D rodando em loop — no Web App você assume o controle total da câmera e do tempo.</p>
+      </div>
+
+      <div class="videos-grid">
+        <div class="video-card">
+          <div class="video-frame">
+            <video src="assets/videos/impedimento.mp4" autoplay loop muted playsinline preload="auto"></video>
+            <span class="video-live-pill">3D · AO VIVO</span>
+          </div>
+          <div class="video-meta">
+            <span class="tag tag-football">Futebol · Lei 11</span>
+            <h4>Impedimento na Prática</h4>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <div class="video-frame">
+            <video src="assets/videos/basquete_3s.mp4" autoplay loop muted playsinline preload="auto"></video>
+            <span class="video-live-pill">3D · AO VIVO</span>
+          </div>
+          <div class="video-meta">
+            <span class="tag tag-basketball">Basquete · Regra 26</span>
+            <h4>3 Segundos no Garrafão</h4>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <div class="video-frame">
+            <video src="assets/videos/mao_na_bola.mp4" autoplay loop muted playsinline preload="auto"></video>
+            <span class="video-live-pill">3D · AO VIVO</span>
+          </div>
+          <div class="video-meta">
+            <span class="tag tag-football">Futebol · Lei 12</span>
+            <h4>Mão na Bola: Natural vs Falta</h4>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <div class="video-frame">
+            <video src="assets/videos/basquete_24s.mp4" autoplay loop muted playsinline preload="auto"></video>
+            <span class="video-live-pill">3D · AO VIVO</span>
+          </div>
+          <div class="video-meta">
+            <span class="tag tag-basketball">Basquete · Regra 29</span>
+            <h4>Relógio de 24 Segundos</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROVA SOCIAL -->
+  <section class="section section-surface">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">QUEM USA NA PRÁTICA</span>
+        <h2>De alunos a árbitros de liga</h2>
+      </div>
+      <div class="grid-3">
+        <article class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>"Uso nas aulas de Educação Física com os alunos no projetor. Quando giro a quadra de vôlei em 3D mostrando a linha de 3 metros e o rodízio, todo mundo entende na hora."</p>
+          <div class="author">
+            <strong>Prof. Rafael Mendes</strong>
+            <span>Educação Física · São Paulo</span>
+          </div>
+        </article>
+        <article class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>"O esquema de lições curtas com desafio visual parece mesmo o Duolingo. Em 15 minutos matei dúvidas de Passo Zero, Goaltending e DOGSO que eu tinha há anos."</p>
+          <div class="author">
+            <strong>Lucas Ferreira</strong>
+            <span>Jogador Amador · Belo Horizonte</span>
+          </div>
+        </article>
+        <article class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>"Adorei que abre direto no navegador do iPhone sem precisar baixar APK nem app na loja. Paguei no Pix, recebi o código na tela e já saí fazendo as trilhas."</p>
+          <div class="author">
+            <strong>Camila Nogueira</strong>
+            <span>Árbitra de Liga · Curitiba</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANOS E CHECKOUT -->
+  <section id="planos" class="section section-pricing">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">ACESSO IMEDIATO NA WEB</span>
+        <h2>Comece sua trilha hoje — sem baixar APK</h2>
+        <p>Pagou, recebeu seu código e link na tela na mesma hora. Acesse pelo celular ou computador.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-head">
+            <span class="plan-tag">PAGAMENTO ÚNICO · SEM MENSALIDADE</span>
+            <h3>Acesso Essencial 3D</h3>
+            <div class="price-value">R$ 29<span>,90 uma única vez</span></div>
+          </div>
+          <ul class="plan-list">
+            <li>✓ <strong>Pague uma vez só</strong> (acesso permanente na web)</li>
+            <li>✓ Trilhas estilo Duolingo de Futebol, Basquete e Vôlei</li>
+            <li>✓ Todas as 60 lições 3D (20 por esporte) com câmera 360°</li>
+            <li>✓ Desafios práticos com XP, foguinho e vidas</li>
+            <li>✓ Abre direto no navegador (iOS, Android e PC)</li>
+          </ul>
+          <button class="btn btn-outline btn-block js-buy-btn" data-plan="essencial">Garantir Essencial — R$ 29,90</button>
+        </div>
+
+        <div class="price-card price-featured">
+          <div class="popular-ribbon">MAIS COMPLETO · PAGUE UMA ÚNICA VEZ</div>
+          <div class="price-head">
+            <span class="plan-tag tag-gold">PAGAMENTO ÚNICO · COMPLETO</span>
+            <h3>Citando Regra 3D Pro</h3>
+            <div class="price-value">R$ 47<span>,00 uma única vez</span></div>
+          </div>
+          <ul class="plan-list">
+            <li>✓ <strong>Pagamento único</strong> — sem mensalidade para sempre</li>
+            <li>✓ Tudo do Acesso Essencial (60 lições 3D nos 3 esportes)</li>
+            <li>✓ Modo <strong>Laboratório 3D Livre</strong> para professores e alunos</li>
+            <li>✓ <strong>Quiz Blitz + Vídeo Quiz + 60 Perguntas &amp; Respostas</strong></li>
+            <li>✓ Biblioteca de clipes 3D + Atualizações futuras incluídas</li>
+          </ul>
+          <button class="btn btn-green btn-block btn-lg js-buy-btn" data-plan="vitalicio">
+            Desbloquear Tudo Agora — R$ 47
+          </button>
+          <p class="guarantee-note">🔒 Pagamento único · Liberação automática pós-Pix ou Cartão · Garantia 7 dias</p>
+        </div>
+      </div>
+
+      <div class="guarantee-banner">
+        <div class="guarantee-badge">7 DIAS</div>
+        <div>
+          <h3>Garantia Incondicional: teste tudo sem risco</h3>
+          <p>Entre na plataforma web, faça as lições de Futebol, Basquete e Vôlei em 3D. Se não sentir que aprendeu de verdade, devolvemos 100% do valor em até 7 dias.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section section-surface">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">PERGUNTAS FREQUENTES</span>
+        <h2>Ficou alguma dúvida?</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Preciso baixar algum aplicativo ou APK?</summary>
+          <p>Não! O sistema é 100% web. Logo após o pagamento você já acessa pelo Chrome, Safari, Edge ou Firefox no seu celular ou computador, sem instalar nada.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Como recebo o acesso depois de pagar?</summary>
+          <p>Na mesma hora. Confirmando o Pix ou Cartão, seu código de acesso pessoal (<code>CR3D-XXXX-XXXX</code>) e o botão para entrar na plataforma aparecem imediatamente na tela.</p>
+        </details>
+        <details class="faq-item">
+          <summary>O que tem dentro do Web App?</summary>
+          <p>Trilhas de aprendizado estilo Duolingo com 60 lições em 3D (20 Futebol, 20 Basquete, 20 Vôlei), Quiz Blitz rápido, Desafios em Vídeo ("Qual é essa regra?"), banco com 60 Perguntas &amp; Respostas comentadas, além do Laboratório 3D livre.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Tem mensalidade ou cobrança recorrente?</summary>
+          <p>Não! Tanto o Acesso Essencial (R$ 29,90) quanto o Citando Regra 3D Pro (R$ 47,00) são <strong>pagamento único</strong>. Você paga só uma vez e usa na web sem mensalidades.</p>
+        </details>
+        <details class="faq-item">
+          <summary>As regras seguem os livros oficiais?</summary>
+          <p>Sim, todas as simulações seguem os critérios atuais da <strong>IFAB</strong> (Futebol), <strong>FIBA</strong> (Basquete) e <strong>FIVB</strong> (Vôlei).</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="section final-cta">
+    <div class="container final-cta-box">
+      <h2>Chega de discutir no achismo. Domine as regras em 3D.</h2>
+      <p>Libere seu acesso web agora e comece sua primeira lição em menos de 30 segundos.</p>
+      <button class="btn btn-green btn-lg js-buy-btn" data-plan="vitalicio">
+        Liberar Plataforma Web Agora — R$ 47
+      </button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/emblema.png" alt="Logo" />
+        <div>
+          <strong>Citando Regra 3D</strong>
+          <p>Plataforma web interativa de regras esportivas em 3D.</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#metodo">Como Ensina</a>
+        <a href="#esportes">Trilhas 3D</a>
+        <a href="#faq">FAQ</a>
+        <a href="app.html">Entrar no App</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL CHECKOUT (SYNC PAYMENTS PIX + ENTREGA POR E-MAIL) -->
+  <div id="checkoutModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <button class="modal-close" id="closeCheckout" aria-label="Fechar">✕</button>
+
+      <!-- ETAPA 1: DADOS PARA GERAR PIX SYNCPAY -->
+      <div id="checkoutStepForm">
+        <div class="modal-header">
+          <img src="assets/emblema.png" alt="" class="modal-logo" />
+          <div>
+            <span class="eyebrow">CHECKOUT PIX · SYNC PAYMENTS</span>
+            <h3 id="checkoutPlanTitle">Citando Regra 3D Pro — R$ 47,00</h3>
+          </div>
+        </div>
+
+        <form id="checkoutForm" class="checkout-form">
+          <div class="field">
+            <label for="buyerName">Nome Completo</label>
+            <input id="buyerName" type="text" placeholder="Ex: João Silva" required />
+          </div>
+          <div class="field">
+            <label for="buyerEmail">E-mail (enviamos seu código de acesso para ele)</label>
+            <input id="buyerEmail" type="email" placeholder="seuemail@exemplo.com" required />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="buyerDoc">CPF (obrigatório p/ Pix)</label>
+              <input id="buyerDoc" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required />
+            </div>
+            <div class="field">
+              <label for="buyerPhone">WhatsApp / Telefone</label>
+              <input id="buyerPhone" type="tel" inputmode="tel" placeholder="(11) 99999-8888" maxlength="15" required />
+            </div>
+          </div>
+
+          <div class="privacy-notice">
+            🛡️ <strong>Privacidade garantida:</strong> Não guardamos seu CPF nem telefone. Seus dados são usados apenas para validar o pagamento Pix na Sync Payments, entregar seu acesso e garantir sua segurança em caso de suporte ou problemas.
+          </div>
+
+          <div id="checkoutError" class="error-msg hidden"></div>
+
+          <button id="btnGeneratePix" type="submit" class="btn btn-green btn-block btn-lg">
+            ⚡ Gerar Pix Instantâneo →
+          </button>
+          <p class="small-note" style="text-align:center; margin:0;">
+            🔒 Processado via Sync Payments · Código enviado na hora por e-mail e na tela
+          </p>
+        </form>
+      </div>
+
+      <!-- ETAPA 2: QR CODE PIX + AGUARDANDO CONFIRMAÇÃO -->
+      <div id="checkoutStepPix" class="hidden">
+        <div class="modal-header">
+          <img src="assets/emblema.png" alt="" class="modal-logo" />
+          <div>
+            <span class="eyebrow">PAGUE COM PIX COPIA E COLA OU QR</span>
+            <h3 id="pixAmountTitle">Valor: R$ 47,00</h3>
+          </div>
+        </div>
+
+        <div class="pix-wait-box">
+          <div class="pix-qr-wrap">
+            <img id="pixQrImg" alt="QR Code Pix Sync Payments" />
+          </div>
+
+          <div class="pix-wait-status">
+            <span class="dot-live"></span>
+            <span>Aguardando pagamento automático via Sync Payments...</span>
+          </div>
+
+          <div class="field" style="width:100%;">
+            <label>Pix Copia e Cola</label>
+            <textarea id="pixCodeBox" class="pix-textarea" readonly rows="3"></textarea>
+          </div>
+
+          <button id="btnCopyPix" type="button" class="btn btn-outline btn-block">
+            📋 Copiar Código Pix
+          </button>
+
+          <div id="sandboxNotice" class="sandbox-box hidden">
+            <strong>Modo Sandbox Local</strong>
+            <p>As chaves da SyncPay ainda não estão no <code>.env</code>. Clique abaixo para simular o webhook de pagamento aprovado + envio de e-mail:</p>
+            <button id="btnSimulateWebhookPaid" type="button" class="btn btn-green btn-block">
+              ✓ Simular Pix Pago + Enviar Código no E-mail
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ETAPA 3: PAGO + E-MAIL ENVIADO + ACESSO LIBERADO -->
+      <div id="checkoutStepSuccess" class="hidden success-box">
+        <div class="success-check">✓</div>
+        <h3>Pagamento Confirmado!</h3>
+        <p id="emailDeliveryNote">
+          Seu código pessoal foi enviado para o seu e-mail e já está ativo na web:
+        </p>
+        <div class="token-display" id="unlockedTokenText">CR3D-XXXX-XXXX</div>
+        <a id="goToAppBtn" href="app.html" class="btn btn-green btn-block btn-lg">
+          Entrar no Web App 3D Agora →
+        </a>
+        <p class="small-note">100% na web — funciona direto no navegador sem APK!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN -->
+  <div id="loginModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog modal-sm">
+      <button class="modal-close" id="closeLogin" aria-label="Fechar">✕</button>
+      <h3>Entrar no Citando Regra 3D</h3>
+      <p class="muted">Digite o código de acesso recebido pós-pagamento (ou use <code>CR3D-VIP</code> para testar).</p>
+      <form id="loginForm" class="checkout-form">
+        <div class="field">
+          <label for="accessCodeInput">Código de Acesso ou E-mail</label>
+          <input id="accessCodeInput" type="text" placeholder="Ex: CR3D-VIP" required />
+        </div>
+        <div id="loginError" class="error-msg hidden"></div>
+        <button type="submit" class="btn btn-green btn-block">Entrar Agora</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/engine3d.js"></script>
+  <script src="js/rules-data.js"></script>
+  <script src="js/rules-more.js"></script>
+  <script src="js/rules-pack2.js"></script>
+  <script src="js/lessons-extra.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/landing.js"></script>
+</body>
+</html>

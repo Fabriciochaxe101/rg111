@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citando Regra 3D — Trilha Interativa de Regras</title>
+  <meta name="theme-color" content="#050507" />
+  <link rel="icon" type="image/png" href="assets/emblema.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <!-- ACCESS GATE -->
+  <div id="accessGate" class="gate hidden">
+    <div class="gate-card">
+      <img src="assets/emblema.png" alt="Citando Regra" class="gate-logo" />
+      <span class="gate-pill">PLATAFORMA WEB EXCLUSIVA · SEM APK</span>
+      <h1>Entre na sua Trilha 3D</h1>
+      <p>
+        Digite o código de acesso liberado após o pagamento para entrar direto pelo navegador:
+      </p>
+
+      <form id="gateForm" class="gate-form">
+        <input id="gateCodeInput" type="text" placeholder="Seu código (ex: CR3D-VIP)" required />
+        <div id="gateError" class="gate-error hidden"></div>
+        <button type="submit" class="btn-duo btn-duo-green">Liberar Acesso Agora</button>
+      </form>
+
+      <div class="gate-divider"><span>ou</span></div>
+      <a href="index.html#planos" class="btn-outline-link">Ainda não comprei · Ver Planos →</a>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- TOP GAMIFIED BAR -->
+    <header id="mainTopbar" class="topbar">
+      <div class="topbar-left">
+        <a href="index.html" class="brand-mini" title="Página inicial">
+          <img src="assets/emblema.png" alt="Citando Regra" />
+          <div>
+            <strong>CITANDO <span>REGRA</span></strong>
+            <small id="userTokenLabel">WEB ATIVO</small>
+          </div>
+        </a>
+      </div>
+
+      <div class="hud-stats">
+        <div id="streakChip" class="stat-chip stat-streak" title="Foguinho: complete 1 lição/desafio por dia">
+          <span>🔥</span><strong id="hudStreak">0</strong>
+        </div>
+        <div class="stat-chip stat-xp" title="Pontos de Experiência">
+          <span>⚡</span><strong id="hudXp">0 XP</strong>
+        </div>
+        <button id="btnHearts" class="stat-chip stat-hearts" title="Vidas regeneram a cada 20s (clique para recarregar)">
+          <span>❤️</span><strong id="hudHearts">5</strong><small id="heartRegenTimer" class="heart-timer hidden"></small>
+        </button>
+        <button id="btnToggleSound" class="btn-icon" title="Alternar sons">🔊</button>
+        <button id="btnProfile" class="profile-chip" title="Seu perfil e estatísticas">
+          <span id="profileAvatarChip" class="profile-avatar">⚽</span>
+          <span id="profileNameChip" class="profile-name">Perfil</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: TRILHA ESTILO DUOLINGO (60 LIÇÕES = 20 POR ESPORTE)         -->
+    <!-- =================================================================== -->
+    <main id="trailView" class="trail-layout has-bottom-nav">
+      <div class="trail-main">
+        <div class="trail-sport-switch">
+          <button class="ts-btn active" data-sport="football">
+            <span>⚽ Futebol</span>
+            <small id="prog-football">0/20</small>
+          </button>
+          <button class="ts-btn" data-sport="basketball">
+            <span>🏀 Basquete</span>
+            <small id="prog-basketball">0/20</small>
+          </button>
+          <button class="ts-btn" data-sport="volleyball">
+            <span>🏐 Vôlei</span>
+            <small id="prog-volleyball">0/20</small>
+          </button>
+        </div>
+
+        <div id="unitBanner" class="unit-banner">
+          <div>
+            <span id="unitEyebrow">UNIDADE 1 · IFAB OFICIAL (20 LIÇÕES)</span>
+            <h1 id="unitTitle">Trilha de Futebol em 3D</h1>
+            <p id="unitDesc">20 regras oficiais passo a passo com 3D, desafios visuais e XP.</p>
+          </div>
+          <button id="btnContinueNext" class="btn-duo btn-duo-white">Continuar Trilha →</button>
+        </div>
+
+        <div id="trailNodes" class="trail-nodes"></div>
+      </div>
+
+      <aside class="trail-aside">
+        <div class="aside-card">
+          <h3>🏆 Domínio de <span id="asideGreetingName">Campeão</span></h3>
+          <div class="overall-ring-row">
+            <div class="overall-count" id="overallDoneCount">0/60</div>
+            <p>Lições 3D concluídas (20 por esporte)</p>
+          </div>
+          <div class="sport-bars">
+            <div class="sbar-item">
+              <div class="sbar-lbl"><span>⚽ Futebol (20)</span><span id="barLbl-football">0%</span></div>
+              <div class="sbar-track"><div id="barFill-football" class="sbar-fill green" style="width:0%"></div></div>
+            </div>
+            <div class="sbar-item">
+              <div class="sbar-lbl"><span>🏀 Basquete (20)</span><span id="barLbl-basketball">0%</span></div>
+              <div class="sbar-track"><div id="barFill-basketball" class="sbar-fill orange" style="width:0%"></div></div>
+            </div>
+            <div class="sbar-item">
+              <div class="sbar-lbl"><span>🏐 Vôlei (20)</span><span id="barLbl-volleyball">0%</span></div>
+              <div class="sbar-track"><div id="barFill-volleyball" class="sbar-fill cyan" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="aside-card">
+          <h3>🔥 Foguinho &amp; Meta Diária</h3>
+          <p id="streakStatusText" class="aside-muted">Faça 1 lição ou desafio hoje para acender seu foguinho!</p>
+          <div class="sbar-track" style="height: 10px; margin: 10px 0 6px;">
+            <div id="dailyGoalFill" class="sbar-fill gold" style="width: 0%"></div>
+          </div>
+          <div class="sbar-lbl"><span>XP Hoje</span><span id="dailyGoalLabel">0 / 180 XP</span></div>
+        </div>
+
+        <div class="aside-card">
+          <h3>🎥 Qual é essa Regra?</h3>
+          <p class="aside-muted">Assista trechos reais em vídeo 3D e acerte qual regra está acontecendo!</p>
+          <button id="btnGoVideoQuizFromTrail" class="btn-duo btn-duo-green" style="width:100%; margin-top:10px;">
+            Jogar Vídeo Quiz 🎥
+          </button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: MODO LIÇÃO GUIADA (4 PASSOS ESTILO DUOLINGO)                -->
+    <!-- =================================================================== -->
+    <section id="lessonView" class="lesson-view hidden">
+      <div class="lesson-topbar">
+        <button id="btnExitLesson" class="lesson-close" title="Sair da lição">✕</button>
+        <div class="lesson-progress-track">
+          <div id="lessonProgressFill" class="lesson-progress-fill" style="width: 25%"></div>
+        </div>
+        <div class="lesson-hearts">❤️ <span id="lessonHeartsCount">5</span></div>
+      </div>
+
+      <div class="lesson-body">
+        <div class="lesson-step-header">
+          <span id="lessonStepBadge" class="step-pill">PASSO 1 DE 4 · OBSERVE EM 3D</span>
+          <h2 id="lessonRuleTitle">Impedimento na Prática</h2>
+        </div>
+
+        <div id="lesson3DContainer" class="lesson-3d-wrap">
+          <div id="lessonVariantBar" class="lesson-variant-bar hidden"></div>
+          <div id="lessonStage" class="viewport-wrap viewport-lesson">
+            <div class="viewport-hud-top">
+              <div id="lessonCamPresets" class="cam-presets"></div>
+              <button id="lessonResetOrbit" class="hud-btn">⟲ Centralizar</button>
+            </div>
+            <div class="viewport-hint">Arraste para girar 360°</div>
+          </div>
+          <div id="lessonPlaybackRow" class="lesson-playback">
+            <button id="lessonPlayBtn" class="mini-play-btn">⏸ Pausar</button>
+            <button id="lessonKeyMomentBtn" class="mini-cp-btn">⏱ Ir ao Lance Decisivo</button>
+          </div>
+        </div>
+
+        <div id="lessonCardArea" class="lesson-card-area"></div>
+      </div>
+
+      <div id="lessonFooter" class="lesson-footer">
+        <div id="lessonFeedbackBanner" class="feedback-banner hidden">
+          <div class="fb-left">
+            <div id="fbIcon" class="fb-circle">✓</div>
+            <div>
+              <strong id="fbTitle">Mandou bem!</strong>
+              <p id="fbText"></p>
+            </div>
+          </div>
+          <button id="btnLessonNextAfterFeedback" class="btn-duo btn-duo-green">Continuar</button>
+        </div>
+
+        <div id="lessonActionRow" class="lesson-action-row">
+          <button id="btnLessonPrimary" class="btn-duo btn-duo-green">Entendi · Continuar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: LABORATÓRIO 3D LIVRE (60 REGRAS)                            -->
+    <!-- =================================================================== -->
+    <main id="labView" class="workspace has-bottom-nav hidden">
+      <aside class="rules-sidebar">
+        <div class="lab-sport-pills">
+          <button class="lab-sp-btn active" data-sport="football">⚽ Futebol (20)</button>
+          <button class="lab-sp-btn" data-sport="basketball">🏀 Basquete (20)</button>
+          <button class="lab-sp-btn" data-sport="volleyball">🏐 Vôlei (20)</button>
+        </div>
+        <div id="rulesList" class="rules-list"></div>
+      </aside>
+
+      <section class="stage-column">
+        <div class="stage-card">
+          <div class="stage-header">
+            <div>
+              <span class="law-badge" id="ruleLaw">Lei 11 · IFAB</span>
+              <h1 id="ruleTitle">Impedimento na Prática</h1>
+              <p id="ruleSubtitle">Momento exato do passe, penúltimo defensor e exceções</p>
+            </div>
+            <button id="btnStartLessonFromLab" class="btn-duo btn-duo-green">🎯 Fazer Lição Guiada</button>
+          </div>
+
+          <div class="variants-bar">
+            <span class="bar-label">Simular Cenário:</span>
+            <div id="variantsList" class="variants-pills"></div>
+          </div>
+
+          <div class="viewport-wrap" id="appStage">
+            <div class="viewport-hud-top">
+              <div id="cameraPresets" class="cam-presets"></div>
+              <button id="btnResetOrbit" class="hud-btn">⟲ Centralizar</button>
+            </div>
+            <div class="viewport-hint">Arraste para girar 360° · Scroll/pinça para zoom</div>
+          </div>
+
+          <div class="timeline-bar">
+            <div class="playback-row">
+              <button id="btnPlayPause" class="play-btn">⏸ Pausar</button>
+              <input id="timeSlider" type="range" min="0" max="8.5" step="0.02" value="0" />
+              <span id="timeReadout" class="time-readout">0.0s / 8.5s</span>
+              <div class="speed-group">
+                <button class="speed-btn" data-speed="0.5">0.5x</button>
+                <button class="speed-btn active" data-speed="1">1x</button>
+                <button class="speed-btn" data-speed="1.5">1.5x</button>
+              </div>
+            </div>
+            <div class="checkpoints-row">
+              <span class="bar-label">Congelar no Lance:</span>
+              <div id="checkpointsList" class="checkpoints-pills"></div>
+            </div>
+          </div>
+
+          <div id="variantExplainBox" class="variant-explain"></div>
+        </div>
+
+        <article class="info-card">
+          <h3>📘 Critérios Oficiais desta Regra</h3>
+          <ul id="keyPointsList" class="keypoints-list"></ul>
+          <div class="mistake-box">
+            <strong>⚠️ Erro mais comum:</strong>
+            <p id="commonMistakeText"></p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: QUIZ BLITZ (120+ QUESTÕES MISTURADAS)                       -->
+    <!-- =================================================================== -->
+    <section id="blitzView" class="blitz-view has-bottom-nav hidden">
+      <div class="blitz-container">
+        <div class="blitz-header">
+          <div>
+            <span class="step-pill">MODO TREINO RÁPIDO · +15 XP POR ACERTO</span>
+            <h1>⚡ Quiz Blitz de Arbitragem</h1>
+            <p>Rodadas rápidas com 10 perguntas sorteadas entre mais de 120 questões dos 3 esportes!</p>
+          </div>
+          <div class="blitz-filters">
+            <button class="bf-btn active" data-sport="all">Misto (Todos)</button>
+            <button class="bf-btn" data-sport="football">⚽ Futebol</button>
+            <button class="bf-btn" data-sport="basketball">🏀 Basquete</button>
+            <button class="bf-btn" data-sport="volleyball">🏐 Vôlei</button>
+          </div>
+        </div>
+
+        <div id="blitzCard" class="blitz-card"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: VÍDEO QUIZ ("QUE REGRA É ESSA?") + CLIPES                   -->
+    <!-- =================================================================== -->
+    <section id="videoQuizView" class="vq-view has-bottom-nav hidden">
+      <div class="vq-container">
+        <div class="vq-header">
+          <div>
+            <span class="step-pill">DESAFIO VISUAL EM VÍDEO · +30 XP POR ACERTO</span>
+            <h1>🎥 Qual é essa Regra?</h1>
+            <p>Assista ao trecho silencioso em loop e descubra qual regra oficial está acontecendo!</p>
+          </div>
+          <div class="vq-subswitch">
+            <button id="vqTabChallenge" class="bf-btn active">🎯 Desafios (10 Clipes)</button>
+            <button id="vqTabClips" class="bf-btn">🎬 Clipes em Loop</button>
+          </div>
+        </div>
+
+        <div id="vqChallengeArea"></div>
+        <div id="vqFreeClipsArea" class="app-videos-grid hidden" style="margin-top:16px;">
+          <div class="app-video-card">
+            <video src="assets/videos/impedimento.mp4" autoplay loop muted playsinline preload="auto"></video>
+            <div class="app-video-info"><span>Futebol · Lei 11</span><h4>Impedimento na Prática</h4></div>
+          </div>
+          <div class="app-video-card">
+            <video src="assets/videos/mao_na_bola.mp4" autoplay loop muted playsinline preload="auto"></video>
+            <div class="app-video-info"><span>Futebol · Lei 12</span><h4>Mão na Bola: Natural vs Falta</h4></div>
+          </div>
+          <div class="app-video-card">
+            <video src="assets/videos/basquete_3s.mp4" autoplay loop muted playsinline preload="auto"></video>
+            <div class="app-video-info"><span>Basquete · Regra 26</span><h4>3 Segundos no Garrafão</h4></div>
+          </div>
+          <div class="app-video-card">
+            <video src="assets/videos/basquete_24s.mp4" autoplay loop muted playsinline preload="auto"></video>
+            <div class="app-video-info"><span>Basquete · Regra 29</span><h4>Relógio de 24 Segundos</h4></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 6: GUIA DE PERGUNTAS & RESPOSTAS (60 P&R OFICIAIS)             -->
+    <!-- =================================================================== -->
+    <section id="qaView" class="qa-view has-bottom-nav hidden">
+      <div class="qa-container">
+        <div class="qa-header">
+          <div>
+            <span class="step-pill">CONSULTA RÁPIDA · 60 DÚVIDAS REAIS</span>
+            <h1>❓ Perguntas &amp; Respostas Oficiais</h1>
+            <p>Pesquise qualquer dúvida polêmica de campo ou quadra e veja a resposta oficial comentada.</p>
+          </div>
+          <div class="qa-controls">
+            <input id="qaSearchInput" type="search" placeholder="Buscar dúvida (ex: camisa, lateral, líbero, 5 faltas, teto...)" />
+            <div class="qa-filter-pills">
+              <button class="qaf-btn active" data-sport="all">Todos (60)</button>
+              <button class="qaf-btn" data-sport="football">⚽ Futebol (20)</button>
+              <button class="qaf-btn" data-sport="basketball">🏀 Basquete (20)</button>
+              <button class="qaf-btn" data-sport="volleyball">🏐 Vôlei (20)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="qaList" class="qa-list"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- NAVEGAÇÃO INFERIOR FIXA                                             -->
+    <!-- =================================================================== -->
+    <nav id="bottomNav" class="bottom-nav" aria-label="Navegação principal do App">
+      <button class="bnav-item active" data-mode="trail">
+        <span class="bnav-ic">🎯</span>
+        <span class="bnav-lbl">Trilha</span>
+      </button>
+      <button class="bnav-item" data-mode="lab">
+        <span class="bnav-ic">🧪</span>
+        <span class="bnav-lbl">Lab 3D</span>
+      </button>
+      <button class="bnav-item" data-mode="blitz">
+        <span class="bnav-ic">⚡</span>
+        <span class="bnav-lbl">Blitz</span>
+      </button>
+      <button class="bnav-item" data-mode="videoquiz">
+        <span class="bnav-ic">🎥</span>
+        <span class="bnav-lbl">Vídeo Quiz</span>
+      </button>
+      <button class="bnav-item" data-mode="qa">
+        <span class="bnav-ic">❓</span>
+        <span class="bnav-lbl">P&amp;R (60)</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL DE PERFIL & BOAS-VINDAS (NOME + AVATAR + ESTATÍSTICAS) -->
+  <div id="profileModal" class="pmodal hidden" aria-hidden="true">
+    <div class="pmodal-backdrop"></div>
+    <div class="pmodal-dialog">
+      <button id="closeProfileModal" class="pmodal-close" aria-label="Fechar">✕</button>
+      <div class="pmodal-head">
+        <div id="modalAvatarBig" class="pmodal-avatar-big">⚽</div>
+        <div>
+          <span class="step-pill">SEU PERFIL DE ÁRBITRO</span>
+          <h2 id="modalProfileHeading">Como devemos te chamar?</h2>
+        </div>
+      </div>
+
+      <form id="profileForm" class="pmodal-form">
+        <label for="profileNameInput">Seu Nome ou Apelido</label>
+        <input id="profileNameInput" type="text" placeholder="Ex: Fabricio" maxlength="32" required />
+
+        <label>Escolha seu ícone de perfil</label>
+        <div class="avatar-picker" id="avatarPicker">
+          <button type="button" class="av-opt active" data-av="⚽">⚽</button>
+          <button type="button" class="av-opt" data-av="🏀">🏀</button>
+          <button type="button" class="av-opt" data-av="🏐">🏐</button>
+          <button type="button" class="av-opt" data-av="🧑‍⚖️">🧑‍⚖️</button>
+          <button type="button" class="av-opt" data-av="🏆">🏆</button>
+          <button type="button" class="av-opt" data-av="🔥">🔥</button>
+        </div>
+
+        <div class="pmodal-stats">
+          <div class="pm-stat"><span>🔥 Foguinho</span><strong id="pmStreak">0 dias</strong></div>
+          <div class="pm-stat"><span>⚡ XP Total</span><strong id="pmXp">0 XP</strong></div>
+          <div class="pm-stat"><span>🎯 Lições</span><strong id="pmDone">0/60</strong></div>
+        </div>
+
+        <div class="pmodal-actions">
+          <button type="submit" class="btn-duo btn-duo-green" style="flex:1;">Salvar Perfil e Continuar</button>
+          <button type="button" id="btnLogoutFromModal" class="btn-icon">Sair da Conta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CANVAS 3D ÚNICO -->
+  <div id="sharedCanvasDock" class="hidden">
+    <canvas id="appGl" class="gl-hidden" width="960" height="580"></canvas>
+    <canvas id="appOut" width="960" height="580"></canvas>
+  </div>
+
+  <script src="js/engine3d.js"></script>
+  <script src="js/rules-data.js"></script>
+  <script src="js/rules-more.js"></script>
+  <script src="js/rules-pack2.js"></script>
+  <script src="js/lessons-extra.js"></script>
+  <script src="js/qa-bank.js"></script>
+  <script src="js/qa-bank-more.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
