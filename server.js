@@ -27,8 +27,8 @@ const syncpay = require("./services/syncpay");
 const mailer = require("./services/mailer");
 
 const PORT = process.env.PORT || 3040;
-const ROOT = __dirname;
-const DATA_DIR = process.env.VERCEL ? path.join("/tmp", "citando-regra-data") : path.join(ROOT, "data");
+const ROOT = path.join(__dirname, "public");
+const DATA_DIR = process.env.VERCEL ? path.join("/tmp", "citando-regra-data") : path.join(__dirname, "data");
 const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
 const PROFILES_FILE = path.join(DATA_DIR, "profiles.json");
 
