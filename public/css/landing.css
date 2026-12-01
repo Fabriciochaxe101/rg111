@@ -416,6 +416,20 @@ h1 {
   background: var(--card-2);
   color: #e4e4e7;
 }
+.catalog-lock-banner {
+  margin-top: 20px;
+  background: var(--card);
+  border: 2px dashed rgba(255, 210, 31, 0.4);
+  border-radius: 20px;
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.catalog-lock-banner h4 { margin: 0 0 4px; font-size: 1.05rem; color: var(--gold); }
+.catalog-lock-banner p { margin: 0; font-size: 0.88rem; color: var(--muted); }
 
 /* VIDEOS (NO CONTROLS, SILENT LOOP) */
 .videos-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }

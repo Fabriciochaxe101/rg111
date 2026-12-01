@@ -129,11 +129,17 @@
     });
   });
 
-  // 3) Catálogo de Regras por Esporte
+  // 3) Catálogo de Regras por Esporte (mostra 4 destaques + aviso de desbloqueio das 20/60)
   const catalogGrid = document.getElementById("catalogGrid");
+  const catalogLockBanner = document.getElementById("catalogLockBanner");
+  const SPORT_LABELS = { football: "Futebol", basketball: "Basquete", volleyball: "Vôlei" };
+
   function renderCatalog(sport) {
-    const list = RULES.filter((r) => r.sport === sport);
-    catalogGrid.innerHTML = list
+    const fullList = RULES.filter((r) => r.sport === sport);
+    const previewList = fullList.slice(0, 4);
+    const remaining = Math.max(0, fullList.length - previewList.length);
+
+    catalogGrid.innerHTML = previewList
       .map(
         (r) => `
       <article class="rule-preview-card">
@@ -150,6 +156,19 @@
     `
       )
       .join("");
+
+    if (catalogLockBanner) {
+      catalogLockBanner.innerHTML = `
+        <div>
+          <h4>🔒 +${remaining} lições 3D exclusivas de ${SPORT_LABELS[sport]} (${fullList.length} no total)</h4>
+          <p>Para liberar todas as 60 lições em 3D (20 de cada esporte), Quiz Blitz, Vídeo Quiz e 60 P&amp;R, desbloqueie seu acesso web.</p>
+        </div>
+        <button type="button" class="btn btn-green js-lock-buy-btn">Desbloquear Todas as 60 Lições →</button>
+      `;
+      catalogLockBanner.querySelector(".js-lock-buy-btn").addEventListener("click", () => {
+        openCheckout("vitalicio");
+      });
+    }
   }
   renderCatalog("football");
 
